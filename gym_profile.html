@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IronForge Gym</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;600;700&family=Barlow+Condensed:wght@700;900&family=Noto+Sans+Tamil:wght@400;600;700&display=swap');
+
+  :root {
+    --black: #0a0a0a; --deep: #111111; --card: #181818;
+    --yellow: #FFD600; --yellow-dim: #c9a800;
+    --white: #f5f5f5; --gray: #888; --border: #2a2a2a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--black); color: var(--white);
+    font-family: 'Inter', 'Noto Sans Tamil', sans-serif;
+    overflow-x: hidden;
+  }
+  .lang-ta { font-family: 'Noto Sans Tamil', sans-serif !important; }
+
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--black); }
+  ::-webkit-scrollbar-thumb { background: var(--yellow); border-radius: 2px; }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; width: 100%; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 48px;
+    background: rgba(10,10,10,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    gap: 12px;
+  }
+  .logo { font-family: 'Bebas Neue', sans-serif; font-size: 2rem; letter-spacing: 4px; color: var(--yellow); }
+  .logo span { color: var(--white); }
+  .nav-links { display: flex; gap: 28px; list-style: none; }
+  .nav-links a {
+    color: var(--gray); text-decoration: none;
+    font-size: 0.83rem; font-weight: 600; letter-spacing: 1.2px;
+    text-transform: uppercase; transition: color 0.25s;
+  }
+  .nav-links a:hover, .nav-links a.active { color: var(--yellow); }
+
+  .nav-right { display: flex; align-items: center; gap: 12px; }
+
+  /* Language toggle */
+  .lang-toggle {
+    display: flex; align-items: center;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 0; overflow: hidden; cursor: pointer;
+  }
+  .lang-btn {
+    padding: 8px 14px; font-size: 0.75rem; font-weight: 700;
+    letter-spacing: 1px; border: none; background: transparent;
+    color: var(--gray); cursor: pointer; transition: all 0.2s;
+    font-family: 'Noto Sans Tamil', 'Inter', sans-serif;
+  }
+  .lang-btn.active { background: var(--yellow); color: var(--black); }
+  .lang-btn:hover:not(.active) { color: var(--yellow); }
+
+  .nav-cta {
+    background: var(--yellow); color: var(--black);
+    border: none; padding: 10px 24px;
+    font-weight: 700; font-size: 0.82rem; letter-spacing: 1.5px;
+    text-transform: uppercase; cursor: pointer;
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+    transition: background 0.2s, transform 0.15s;
+  }
+  .nav-cta:hover { background: #ffe033; transform: scale(1.04); }
+
+  /* ── PAGES ── */
+  .page { display: none; min-height: 100vh; padding-top: 80px; }
+  .page.active { display: block; }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative; min-height: calc(100vh - 80px);
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+  }
+  .hero-bg { position: absolute; inset: 0; background: linear-gradient(135deg, #0a0a0a 0%, #1a1200 60%, #0a0a0a 100%); }
+  .grid-lines { position: absolute; inset: 0; overflow: hidden; opacity: 0.12; }
+  .grid-lines::before {
+    content: ''; position: absolute; inset: 0;
+    background-image: linear-gradient(var(--yellow) 1px, transparent 1px), linear-gradient(90deg, var(--yellow) 1px, transparent 1px);
+    background-size: 60px 60px; animation: gridMove 8s linear infinite;
+  }
+  @keyframes gridMove { 0% { transform: translate(0,0); } 100% { transform: translate(60px, 60px); } }
+
+  .particles { position: absolute; inset: 0; pointer-events: none; }
+  .particle {
+    position: absolute; width: 3px; height: 3px;
+    background: var(--yellow); border-radius: 50%;
+    animation: floatUp linear infinite; opacity: 0;
+  }
+  @keyframes floatUp {
+    0% { transform: translateY(100vh) scale(0); opacity: 0; }
+    10% { opacity: 1; } 90% { opacity: 0.6; }
+    100% { transform: translateY(-10vh) scale(1.5); opacity: 0; }
+  }
+
+  .hero-content { position: relative; z-index: 2; text-align: center; padding: 0 24px; }
+  .hero-eyebrow {
+    font-size: 0.78rem; letter-spacing: 6px; color: var(--yellow);
+    text-transform: uppercase; font-weight: 700; margin-bottom: 20px;
+    animation: fadeDown 0.8s ease both;
+  }
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(5rem, 14vw, 12rem); line-height: 0.88; color: var(--white);
+    animation: fadeUp 0.9s ease 0.2s both;
+  }
+  .hero-title .accent { color: var(--yellow); display: block; }
+  .hero-sub {
+    font-size: 1.05rem; color: var(--gray); max-width: 520px;
+    margin: 28px auto 40px; line-height: 1.7;
+    animation: fadeUp 0.9s ease 0.4s both;
+  }
+  .hero-btns { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; animation: fadeUp 0.9s ease 0.6s both; }
+
+  .btn-primary {
+    background: var(--yellow); color: var(--black); border: none; padding: 16px 40px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1.1rem; font-weight: 900; letter-spacing: 2px;
+    text-transform: uppercase; cursor: pointer;
+    clip-path: polygon(12px 0%, 100% 0%, calc(100% - 12px) 100%, 0% 100%);
+    transition: all 0.2s; position: relative; overflow: hidden;
+  }
+  .btn-primary::after { content: ''; position: absolute; inset: 0; background: rgba(255,255,255,0.2); transform: translateX(-110%); transition: transform 0.3s; }
+  .btn-primary:hover::after { transform: translateX(110%); }
+  .btn-primary:hover { transform: scale(1.04); }
+  .btn-outline {
+    background: transparent; color: var(--yellow); border: 2px solid var(--yellow); padding: 14px 40px;
+    font-family: 'Barlow Condensed', sans-serif; font-size: 1.1rem; font-weight: 900; letter-spacing: 2px;
+    text-transform: uppercase; cursor: pointer;
+    clip-path: polygon(12px 0%, 100% 0%, calc(100% - 12px) 100%, 0% 100%);
+    transition: all 0.2s;
+  }
+  .btn-outline:hover { background: var(--yellow); color: var(--black); transform: scale(1.04); }
+
+  .stats-bar { display: flex; justify-content: center; gap: 64px; padding: 48px 24px; border-top: 1px solid var(--border); flex-wrap: wrap; }
+  .stat { text-align: center; }
+  .stat-num { font-family: 'Bebas Neue', sans-serif; font-size: 3rem; color: var(--yellow); line-height: 1; }
+  .stat-label { font-size: 0.75rem; color: var(--gray); letter-spacing: 2px; text-transform: uppercase; margin-top: 4px; }
+
+  .section { padding: 80px 48px; }
+  .section-label { font-size: 0.72rem; color: var(--yellow); letter-spacing: 5px; text-transform: uppercase; font-weight: 700; margin-bottom: 12px; }
+  .section-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(2.5rem, 5vw, 4rem); line-height: 1; margin-bottom: 48px; }
+
+  .programs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 2px; }
+  .program-card {
+    background: var(--card); padding: 40px 32px;
+    border-bottom: 3px solid transparent; transition: all 0.3s; cursor: pointer; position: relative; overflow: hidden;
+  }
+  .program-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--yellow); transform: scaleX(0); transition: transform 0.3s; }
+  .program-card:hover::before { transform: scaleX(1); }
+  .program-card:hover { background: #1e1e1e; transform: translateY(-4px); }
+  .program-icon { font-size: 2.5rem; margin-bottom: 20px; display: block; }
+  .program-name { font-family: 'Barlow Condensed', sans-serif; font-size: 1.6rem; font-weight: 900; letter-spacing: 1px; margin-bottom: 12px; }
+  .program-desc { color: var(--gray); font-size: 0.9rem; line-height: 1.6; }
+
+  /* ── REGISTER ── */
+  .reg-container { max-width: 580px; margin: 40px auto; padding: 0 24px 60px; }
+  .reg-header { text-align: center; margin-bottom: 48px; }
+  .reg-header h2 { font-family: 'Bebas Neue', sans-serif; font-size: 3.5rem; color: var(--yellow); letter-spacing: 2px; }
+  .reg-header p { color: var(--gray); margin-top: 8px; }
+
+  .form-card {
+    background: var(--card); padding: 40px; border: 1px solid var(--border); position: relative; overflow: hidden;
+  }
+  .form-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--yellow), var(--yellow-dim)); }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-group { margin-bottom: 20px; }
+  .form-group label { display: block; font-size: 0.72rem; letter-spacing: 2px; text-transform: uppercase; color: var(--gray); font-weight: 600; margin-bottom: 8px; }
+  .form-group input, .form-group select {
+    width: 100%; background: #1e1e1e; border: 1px solid var(--border);
+    color: var(--white); padding: 14px 16px; font-size: 0.95rem;
+    font-family: 'Inter', 'Noto Sans Tamil', sans-serif;
+    transition: border-color 0.25s, box-shadow 0.25s; outline: none; appearance: none;
+  }
+  .form-group input:focus, .form-group select:focus { border-color: var(--yellow); box-shadow: 0 0 0 3px rgba(255,214,0,0.12); }
+  .form-group select option { background: #1e1e1e; }
+
+  .plan-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 24px; }
+  .plan-card { border: 2px solid var(--border); padding: 20px 14px; text-align: center; cursor: pointer; transition: all 0.25s; position: relative; }
+  .plan-card:hover { border-color: var(--yellow-dim); }
+  .plan-card.selected { border-color: var(--yellow); background: rgba(255,214,0,0.06); }
+  .plan-card.selected::after { content: '✓'; position: absolute; top: 8px; right: 10px; color: var(--yellow); font-weight: 700; font-size: 0.85rem; }
+  .plan-name { font-weight: 700; font-size: 0.85rem; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px; }
+  .plan-price { font-family: 'Bebas Neue', sans-serif; font-size: 1.8rem; color: var(--yellow); }
+  .plan-price small { font-family: 'Inter', sans-serif; font-size: 0.7rem; color: var(--gray); }
+
+  .form-submit {
+    width: 100%; background: var(--yellow); color: var(--black); border: none; padding: 18px;
+    font-family: 'Barlow Condensed', sans-serif; font-size: 1.3rem; font-weight: 900;
+    letter-spacing: 3px; text-transform: uppercase; cursor: pointer; transition: all 0.2s; margin-top: 8px;
+    position: relative; overflow: hidden;
+  }
+  .form-submit:hover { background: #ffe033; letter-spacing: 4px; }
+
+  /* ── SUCCESS ── */
+  .success-overlay {
+    display: none; position: fixed; inset: 0; z-index: 999;
+    background: rgba(0,0,0,0.92); align-items: center; justify-content: center; flex-direction: column;
+  }
+  .success-overlay.show { display: flex; animation: fadeIn 0.4s ease; }
+  .success-icon { font-size: 5rem; animation: popIn 0.5s 0.2s cubic-bezier(0.175,0.885,0.32,1.275) both; }
+  .success-text { font-family: 'Bebas Neue', sans-serif; font-size: 3rem; color: var(--yellow); letter-spacing: 4px; animation: fadeUp 0.5s 0.5s ease both; margin-top: 16px; }
+  .success-sub { color: var(--gray); animation: fadeUp 0.5s 0.7s ease both; margin-top: 8px; text-align: center; padding: 0 20px; }
+  .success-btn {
+    margin-top: 32px; animation: fadeUp 0.5s 0.9s ease both;
+    background: var(--yellow); color: var(--black); border: none; padding: 14px 40px;
+    font-family: 'Barlow Condensed', sans-serif; font-size: 1.1rem; font-weight: 900; letter-spacing: 2px; cursor: pointer;
+    clip-path: polygon(12px 0%, 100% 0%, calc(100% - 12px) 100%, 0% 100%);
+  }
+
+  /* ── PROFILE ── */
+  .profile-container { max-width: 860px; margin: 0 auto; padding: 40px 24px 80px; }
+  .profile-header { display: flex; gap: 32px; align-items: flex-end; margin-bottom: 40px; flex-wrap: wrap; }
+  .avatar-ring {
+    width: 120px; height: 120px; border-radius: 50%; border: 4px solid var(--yellow);
+    background: linear-gradient(135deg, #1e1e1e, #2a2a00);
+    display: flex; align-items: center; justify-content: center; font-size: 3rem; flex-shrink: 0;
+    animation: ringPulse 2.5s ease-in-out infinite;
+  }
+  @keyframes ringPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(255,214,0,0.4); }
+    50% { box-shadow: 0 0 0 12px rgba(255,214,0,0); }
+  }
+  .profile-info h2 { font-family: 'Bebas Neue', sans-serif; font-size: 3rem; color: var(--white); letter-spacing: 2px; line-height: 1; }
+  .profile-badge { display: inline-block; background: var(--yellow); color: var(--black); font-size: 0.7rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; padding: 4px 12px; margin-top: 10px; clip-path: polygon(6px 0%, 100% 0%, calc(100% - 6px) 100%, 0% 100%); }
+  .profile-meta { color: var(--gray); font-size: 0.88rem; margin-top: 8px; line-height: 1.8; }
+
+  .stats-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 32px; }
+  .stat-card { background: var(--card); border: 1px solid var(--border); padding: 24px; text-align: center; border-top: 3px solid var(--yellow); transition: transform 0.2s; }
+  .stat-card:hover { transform: translateY(-4px); }
+  .stat-card-num { font-family: 'Bebas Neue', sans-serif; font-size: 2.2rem; color: var(--yellow); line-height: 1; }
+  .stat-card-label { font-size: 0.7rem; color: var(--gray); letter-spacing: 2px; text-transform: uppercase; margin-top: 4px; }
+
+  .progress-section { margin-bottom: 32px; }
+  .progress-section h3 { font-family: 'Barlow Condensed', sans-serif; font-size: 1.4rem; font-weight: 900; letter-spacing: 2px; text-transform: uppercase; color: var(--yellow); margin-bottom: 20px; }
+  .progress-item { margin-bottom: 18px; }
+  .progress-label { display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 8px; }
+  .progress-label span:last-child { color: var(--yellow); font-weight: 700; }
+  .progress-bar { height: 6px; background: var(--border); position: relative; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--yellow-dim), var(--yellow)); border-radius: 0; width: 0; transition: width 1.2s cubic-bezier(0.4, 0, 0.2, 1); }
+
+  .heatmap-grid { display: grid; grid-template-columns: repeat(26, 1fr); gap: 3px; margin-top: 16px; }
+  .heat-cell { aspect-ratio: 1; border-radius: 2px; background: var(--border); transition: background 0.2s; }
+  .heat-cell.level-1 { background: #3d2e00; }
+  .heat-cell.level-2 { background: #7a5c00; }
+  .heat-cell.level-3 { background: #c9a800; }
+  .heat-cell.level-4 { background: var(--yellow); }
+  .heat-cell:hover { transform: scale(1.4); z-index: 1; position: relative; }
+
+  .schedule-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .schedule-card { background: var(--card); border: 1px solid var(--border); padding: 20px; border-left: 4px solid var(--yellow); transition: all 0.2s; }
+  .schedule-card:hover { background: #1e1e1e; transform: translateX(4px); }
+  .schedule-day { font-size: 0.68rem; color: var(--yellow); letter-spacing: 3px; text-transform: uppercase; font-weight: 700; }
+  .schedule-class { font-family: 'Barlow Condensed', sans-serif; font-size: 1.3rem; font-weight: 900; margin: 4px 0 2px; }
+  .schedule-time { color: var(--gray); font-size: 0.85rem; }
+
+  /* ── KEYFRAMES ── */
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeDown { from { opacity: 0; transform: translateY(-16px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes popIn { from { transform: scale(0); } to { transform: scale(1); } }
+
+  .reveal { opacity: 0; transform: translateY(30px); transition: all 0.7s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* Lang switch text fade */
+  [data-en], [data-ta] { transition: opacity 0.2s; }
+
+  @media (max-width: 680px) {
+    nav { padding: 12px 16px; gap: 8px; }
+    .nav-links { gap: 16px; }
+    .nav-links a { font-size: 0.75rem; letter-spacing: 0.5px; }
+    .section { padding: 60px 20px; }
+    .form-row { grid-template-columns: 1fr; }
+    .plan-grid { grid-template-columns: 1fr; }
+    .profile-header { flex-direction: column; align-items: center; text-align: center; }
+    .heatmap-grid { grid-template-columns: repeat(13, 1fr); }
+    .lang-btn { padding: 7px 10px; font-size: 0.7rem; }
+    .nav-cta { padding: 9px 14px; font-size: 0.72rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">IRON<span>FORGE</span></div>
+  <ul class="nav-links">
+    <li><a href="#" class="active" onclick="showPage('home',this)" data-en="Home" data-ta="முகப்பு">Home</a></li>
+    <li><a href="#" onclick="showPage('register',this)" data-en="Join" data-ta="சேரு">Join</a></li>
+    <li><a href="#" onclick="showPage('profile',this)" data-en="Profile" data-ta="சுயவிவரம்">Profile</a></li>
+  </ul>
+  <div class="nav-right">
+    <div class="lang-toggle">
+      <button class="lang-btn active" onclick="setLang('en')" id="btn-en">EN</button>
+      <button class="lang-btn" onclick="setLang('ta')" id="btn-ta">தமிழ்</button>
+    </div>
+    <button class="nav-cta" onclick="showPage('register',null)" data-en="Get Started" data-ta="தொடங்கு">Get Started</button>
+  </div>
+</nav>
+
+<!-- ══════════ HOME ══════════ -->
+<div id="page-home" class="page active">
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="grid-lines"></div>
+    <div class="particles" id="particles"></div>
+    <div class="hero-content">
+      <p class="hero-eyebrow" data-en="Transform · Strength · Discipline" data-ta="மாற்றம் · வலிமை · ஒழுக்கம்">Transform · Strength · Discipline</p>
+      <h1 class="hero-title">
+        <span data-en="FORGE" data-ta="வடி">FORGE</span>
+        <span class="accent" data-en="YOUR" data-ta="உன்">YOUR</span>
+        <span data-en="LIMITS" data-ta="எல்லைகளை">LIMITS</span>
+      </h1>
+      <p class="hero-sub" data-en="Where iron meets will. Train with elite coaches, state-of-the-art equipment, and a community that pushes you beyond." data-ta="இரும்பும் உறுதியும் சந்திக்கும் இடம். சிறந்த பயிற்சியாளர்கள், நவீன உபகரணங்கள், உங்களை முன்னேற்றும் சமூகம் — அனைத்தும் இங்கே.">Where iron meets will. Train with elite coaches, state-of-the-art equipment, and a community that pushes you beyond.</p>
+      <div class="hero-btns">
+        <button class="btn-primary" onclick="showPage('register',null)" data-en="Join Now — Free Week" data-ta="இப்போதே சேரு — இலவச வாரம்">Join Now — Free Week</button>
+        <button class="btn-outline" onclick="showPage('profile',null)" data-en="View Profile" data-ta="சுயவிவரம் காண்க">View Profile</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="stats-bar reveal">
+    <div class="stat"><div class="stat-num" data-target="2400">0</div><div class="stat-label" data-en="Members" data-ta="உறுப்பினர்கள்">Members</div></div>
+    <div class="stat"><div class="stat-num" data-target="48">0</div><div class="stat-label" data-en="Coaches" data-ta="பயிற்சியாளர்கள்">Coaches</div></div>
+    <div class="stat"><div class="stat-num" data-target="120">0</div><div class="stat-label" data-en="Classes / Week" data-ta="வகுப்புகள் / வாரம்">Classes / Week</div></div>
+    <div class="stat"><div class="stat-num" data-target="9">0</div><div class="stat-label" data-en="Years Strong" data-ta="ஆண்டுகள் வலிமையாக">Years Strong</div></div>
+  </div>
+
+  <section class="section reveal">
+    <p class="section-label" data-en="Programs" data-ta="திட்டங்கள்">Programs</p>
+    <h2 class="section-title" data-en="BUILT TO DOMINATE" data-ta="வெல்ல கட்டப்பட்டது">BUILT TO<br>DOMINATE</h2>
+    <div class="programs-grid">
+      <div class="program-card">
+        <span class="program-icon">⚡</span>
+        <div class="program-name" data-en="HIIT Power" data-ta="HIIT பவர்">HIIT Power</div>
+        <p class="program-desc" data-en="High-intensity intervals designed to torch fat and build explosive conditioning in 45 minutes flat." data-ta="45 நிமிடங்களில் கொழுப்பை எரிக்க வடிவமைக்கப்பட்ட உயர்-தீவிர இடைவெளி பயிற்சி.">High-intensity intervals designed to torch fat and build explosive conditioning in 45 minutes flat.</p>
+      </div>
+      <div class="program-card">
+        <span class="program-icon">🏋️</span>
+        <div class="program-name" data-en="Strength Lab" data-ta="வலிமை ஆய்வகம்">Strength Lab</div>
+        <p class="program-desc" data-en="Progressive overload protocols. Deadlifts, squats, bench — technique-first, results-guaranteed." data-ta="படிப்படியான சுமை நெறிமுறைகள். டெட்லிஃப்ட், ஸ்குவாட், பெஞ்ச் — நுட்பம் முதலில், முடிவுகள் உறுதி.">Progressive overload protocols. Deadlifts, squats, bench — technique-first, results-guaranteed.</p>
+      </div>
+      <div class="program-card">
+        <span class="program-icon">🥊</span>
+        <div class="program-name" data-en="Combat Fit" data-ta="போர் தகுதி">Combat Fit</div>
+        <p class="program-desc" data-en="Boxing, MMA drills, and bag work. Shred calories, sharpen reflexes, build mental edge." data-ta="குத்துச்சண்டை, MMA பயிற்சி, பை வேலை. கலோரி எரிக்கு, விரைவு கூர்மைப்படுத்து, மன உறுதி கட்டு.">Boxing, MMA drills, and bag work. Shred calories, sharpen reflexes, build mental edge.</p>
+      </div>
+      <div class="program-card">
+        <span class="program-icon">🧘</span>
+        <div class="program-name" data-en="Recovery Yoga" data-ta="மீட்பு யோகா">Recovery Yoga</div>
+        <p class="program-desc" data-en="Mobility, breath work, and deep tissue release. The secret weapon serious athletes know about." data-ta="நகர்வு, சுவாசப் பயிற்சி, ஆழமான தசை விடுதலை. தீவிர தடகளவீரர்கள் அறிந்த இரகசிய ஆயுதம்.">Mobility, breath work, and deep tissue release. The secret weapon serious athletes know about.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ══════════ REGISTER ══════════ -->
+<div id="page-register" class="page">
+  <div class="reg-container">
+    <div class="reg-header reveal">
+      <p class="section-label" style="text-align:center;" data-en="Start Your Journey" data-ta="உங்கள் பயணத்தை தொடங்குங்கள்">Start Your Journey</p>
+      <h2 data-en="JOIN IRONFORGE" data-ta="IRONFORGE-இல் சேரு">JOIN IRONFORGE</h2>
+      <p data-en="First class free. Cancel anytime. No excuses." data-ta="முதல் வகுப்பு இலவசம். எப்போதும் ரத்துசெய்யலாம். சாக்குப்போக்கு வேண்டாம்.">First class free. Cancel anytime. No excuses.</p>
+    </div>
+
+    <div class="form-card reveal">
+      <div class="form-row">
+        <div class="form-group">
+          <label data-en="First Name" data-ta="முதல் பெயர்">First Name</label>
+          <input type="text" id="fname" data-placeholder-en="Alex" data-placeholder-ta="அலெக்ஸ்" placeholder="Alex">
+        </div>
+        <div class="form-group">
+          <label data-en="Last Name" data-ta="கடைசி பெயர்">Last Name</label>
+          <input type="text" id="lname" data-placeholder-en="Steel" data-placeholder-ta="ஸ்டீல்" placeholder="Steel">
+        </div>
+      </div>
+      <div class="form-group">
+        <label data-en="Email" data-ta="மின்னஞ்சல்">Email</label>
+        <input type="email" id="email" data-placeholder-en="you@example.com" data-placeholder-ta="நீங்கள்@example.com" placeholder="you@example.com">
+      </div>
+      <div class="form-group">
+        <label data-en="Phone" data-ta="தொலைபேசி">Phone</label>
+        <input type="tel" id="phone" data-placeholder-en="+91 00000 00000" data-placeholder-ta="+91 00000 00000" placeholder="+91 00000 00000">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label data-en="Age" data-ta="வயது">Age</label>
+          <input type="number" id="age" data-placeholder-en="25" data-placeholder-ta="25" placeholder="25" min="16" max="80">
+        </div>
+        <div class="form-group">
+          <label data-en="Goal" data-ta="இலக்கு">Goal</label>
+          <select id="goal">
+            <option value="" data-en="Select goal" data-ta="இலக்கு தேர்வு">Select goal</option>
+            <option data-en="Weight Loss" data-ta="எடை குறைப்பு">Weight Loss</option>
+            <option data-en="Muscle Gain" data-ta="தசை வளர்ப்பு">Muscle Gain</option>
+            <option data-en="Endurance" data-ta="சகிப்புத்தன்மை">Endurance</option>
+            <option data-en="General Fitness" data-ta="பொது உடற்பயிற்சி">General Fitness</option>
+          </select>
+        </div>
+      </div>
+
+      <label id="plan-label" style="font-size:0.72rem;letter-spacing:2px;text-transform:uppercase;color:var(--gray);font-weight:600;display:block;margin-bottom:12px;" data-en="Choose Plan" data-ta="திட்டம் தேர்வு">Choose Plan</label>
+      <div class="plan-grid" id="planGrid">
+        <div class="plan-card selected" data-plan="Basic" onclick="selectPlan(this)">
+          <div class="plan-name" data-en="Basic" data-ta="அடிப்படை">Basic</div>
+          <div class="plan-price">₹999<small data-en="/mo" data-ta="/மாதம்">/mo</small></div>
+        </div>
+        <div class="plan-card" data-plan="Pro" onclick="selectPlan(this)">
+          <div class="plan-name" data-en="Pro" data-ta="புரோ">Pro</div>
+          <div class="plan-price">₹1799<small data-en="/mo" data-ta="/மாதம்">/mo</small></div>
+        </div>
+        <div class="plan-card" data-plan="Elite" onclick="selectPlan(this)">
+          <div class="plan-name" data-en="Elite" data-ta="எலைட்">Elite</div>
+          <div class="plan-price">₹2999<small data-en="/mo" data-ta="/மாதம்">/mo</small></div>
+        </div>
+      </div>
+
+      <button class="form-submit" onclick="submitForm()" data-en="FORGE MY MEMBERSHIP →" data-ta="என் உறுப்பினரை உருவாக்கு →">FORGE MY MEMBERSHIP →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ PROFILE ══════════ -->
+<div id="page-profile" class="page">
+  <div class="profile-container">
+    <div class="profile-header reveal">
+      <div class="avatar-ring" id="profileAvatar">💪</div>
+      <div class="profile-info">
+        <h2 id="profileName">ALEX STEEL</h2>
+        <div class="profile-badge" id="profilePlan">ELITE MEMBER</div>
+        <p class="profile-meta" id="profileMeta">
+          <span data-en="Goal:" data-ta="இலக்கு:">Goal:</span> Muscle Gain &nbsp;·&nbsp;
+          <span data-en="Age:" data-ta="வயது:">Age:</span> 25 &nbsp;·&nbsp;
+          <span data-en="Joined:" data-ta="சேர்ந்தது:">Joined:</span> June 2026
+        </p>
+      </div>
+    </div>
+
+    <div class="stats-cards reveal">
+      <div class="stat-card"><div class="stat-card-num">42</div><div class="stat-card-label" data-en="Workouts" data-ta="பயிற்சிகள்">Workouts</div></div>
+      <div class="stat-card"><div class="stat-card-num">18</div><div class="stat-card-label" data-en="Streak Days" data-ta="தொடர் நாட்கள்">Streak Days</div></div>
+      <div class="stat-card"><div class="stat-card-num">6.4K</div><div class="stat-card-label" data-en="Cal Burned" data-ta="கலோரி எரிந்தது">Cal Burned</div></div>
+      <div class="stat-card"><div class="stat-card-num">4</div><div class="stat-card-label" data-en="PR Broken" data-ta="சாதனை முறித்தது">PR Broken</div></div>
+    </div>
+
+    <div class="progress-section reveal">
+      <h3 data-en="Fitness Progress" data-ta="உடற்தகுதி முன்னேற்றம்">Fitness Progress</h3>
+      <div class="progress-item">
+        <div class="progress-label"><span data-en="Strength" data-ta="வலிமை">Strength</span><span>82%</span></div>
+        <div class="progress-bar"><div class="progress-fill" data-width="82"></div></div>
+      </div>
+      <div class="progress-item">
+        <div class="progress-label"><span data-en="Endurance" data-ta="சகிப்புத்தன்மை">Endurance</span><span>65%</span></div>
+        <div class="progress-bar"><div class="progress-fill" data-width="65"></div></div>
+      </div>
+      <div class="progress-item">
+        <div class="progress-label"><span data-en="Flexibility" data-ta="நெகிழ்வுத்தன்மை">Flexibility</span><span>48%</span></div>
+        <div class="progress-bar"><div class="progress-fill" data-width="48"></div></div>
+      </div>
+      <div class="progress-item">
+        <div class="progress-label"><span data-en="Recovery" data-ta="மீட்பு">Recovery</span><span>71%</span></div>
+        <div class="progress-bar"><div class="progress-fill" data-width="71"></div></div>
+      </div>
+    </div>
+
+    <div class="progress-section reveal">
+      <h3 data-en="Activity — Last 6 Months" data-ta="செயல்பாடு — கடந்த 6 மாதங்கள்">Activity — Last 6 Months</h3>
+      <div class="heatmap-grid" id="heatmap"></div>
+    </div>
+
+    <div class="progress-section reveal">
+      <h3 data-en="This Week's Schedule" data-ta="இந்த வார அட்டவணை">This Week's Schedule</h3>
+      <div class="schedule-grid">
+        <div class="schedule-card">
+          <div class="schedule-day" data-en="Monday" data-ta="திங்கட்கிழமை">Monday</div>
+          <div class="schedule-class" data-en="HIIT Power" data-ta="HIIT பவர்">HIIT Power</div>
+          <div class="schedule-time" data-en="6:00 AM · 45 min" data-ta="காலை 6:00 · 45 நிமிடம்">6:00 AM · 45 min</div>
+        </div>
+        <div class="schedule-card">
+          <div class="schedule-day" data-en="Wednesday" data-ta="புதன்கிழமை">Wednesday</div>
+          <div class="schedule-class" data-en="Strength Lab" data-ta="வலிமை ஆய்வகம்">Strength Lab</div>
+          <div class="schedule-time" data-en="7:00 AM · 60 min" data-ta="காலை 7:00 · 60 நிமிடம்">7:00 AM · 60 min</div>
+        </div>
+        <div class="schedule-card">
+          <div class="schedule-day" data-en="Friday" data-ta="வெள்ளிக்கிழமை">Friday</div>
+          <div class="schedule-class" data-en="Combat Fit" data-ta="போர் தகுதி">Combat Fit</div>
+          <div class="schedule-time" data-en="6:30 AM · 50 min" data-ta="காலை 6:30 · 50 நிமிடம்">6:30 AM · 50 min</div>
+        </div>
+        <div class="schedule-card">
+          <div class="schedule-day" data-en="Saturday" data-ta="சனிக்கிழமை">Saturday</div>
+          <div class="schedule-class" data-en="Recovery Yoga" data-ta="மீட்பு யோகா">Recovery Yoga</div>
+          <div class="schedule-time" data-en="8:00 AM · 60 min" data-ta="காலை 8:00 · 60 நிமிடம்">8:00 AM · 60 min</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SUCCESS OVERLAY -->
+<div class="success-overlay" id="successOverlay">
+  <div class="success-icon">🏆</div>
+  <div class="success-text" data-en="YOU'RE IN!" data-ta="நீங்கள் சேர்ந்தீர்கள்!">YOU'RE IN!</div>
+  <div class="success-sub" data-en="Welcome to IronForge. Your journey starts now." data-ta="IronForge-க்கு வரவேற்கிறோம். உங்கள் பயணம் இப்போது தொடங்குகிறது.">Welcome to IronForge. Your journey starts now.</div>
+  <button class="success-btn" onclick="goToProfile()" data-en="VIEW MY PROFILE →" data-ta="என் சுயவிவரம் காண்க →">VIEW MY PROFILE →</button>
+</div>
+
+<script>
+  let currentLang = 'en';
+
+  // ── LANGUAGE SYSTEM ──
+  function setLang(lang) {
+    currentLang = lang;
+    document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+    document.getElementById('btn-ta').classList.toggle('active', lang === 'ta');
+
+    // All data-en / data-ta elements
+    document.querySelectorAll('[data-en]').forEach(el => {
+      const txt = el.getAttribute('data-' + lang);
+      if(txt) {
+        // Handle elements with child nodes carefully (like h1)
+        if(el.children.length === 0) {
+          el.textContent = txt;
+        } else if(!el.querySelector('[data-en]')) {
+          el.textContent = txt;
+        }
+      }
+      // Tamil font class
+      if(lang === 'ta') el.classList.add('lang-ta');
+      else el.classList.remove('lang-ta');
+    });
+
+    // Placeholders
+    document.querySelectorAll('[data-placeholder-' + lang + ']').forEach(el => {
+      el.placeholder = el.getAttribute('data-placeholder-' + lang);
+    });
+
+    // Select options
+    document.querySelectorAll('select option[data-' + lang + ']').forEach(opt => {
+      opt.textContent = opt.getAttribute('data-' + lang);
+    });
+
+    // Body font
+    document.body.classList.toggle('lang-ta', lang === 'ta');
+    document.documentElement.lang = lang === 'ta' ? 'ta' : 'en';
+  }
+
+  // ── PARTICLES ──
+  const container = document.getElementById('particles');
+  for(let i = 0; i < 30; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.left = Math.random() * 100 + '%';
+    p.style.animationDuration = (4 + Math.random() * 8) + 's';
+    p.style.animationDelay = (Math.random() * 8) + 's';
+    p.style.width = p.style.height = (1 + Math.random() * 3) + 'px';
+    container.appendChild(p);
+  }
+
+  // ── COUNTER ANIMATION ──
+  function animateCounters() {
+    document.querySelectorAll('.stat-num[data-target]').forEach(el => {
+      const target = +el.dataset.target;
+      let current = 0;
+      const step = target / 60;
+      const timer = setInterval(() => {
+        current = Math.min(current + step, target);
+        el.textContent = Math.floor(current);
+        if(current >= target) clearInterval(timer);
+      }, 20);
+    });
+  }
+
+  // ── PAGE SWITCHING ──
+  function showPage(id, linkEl) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + id).classList.add('active');
+    document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+    if(linkEl) linkEl.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setTimeout(() => {
+      initReveal();
+      if(id === 'home') animateCounters();
+      if(id === 'profile') { animateProgress(); buildHeatmap(); }
+    }, 100);
+    return false;
+  }
+
+  // ── REVEAL ──
+  function initReveal() {
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.reveal').forEach(el => {
+      el.classList.remove('visible');
+      obs.observe(el);
+    });
+  }
+
+  // ── PLAN SELECT ──
+  function selectPlan(el) {
+    document.querySelectorAll('.plan-card').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+  }
+
+  // ── FORM SUBMIT ──
+  let userData = {};
+  function submitForm() {
+    const fname = document.getElementById('fname').value.trim();
+    const lname = document.getElementById('lname').value.trim();
+    const age = document.getElementById('age').value;
+    const goal = document.getElementById('goal').value;
+    const plan = document.querySelector('.plan-card.selected')?.dataset.plan || 'Basic';
+    if(!fname || !lname) {
+      alert(currentLang === 'ta' ? 'உங்கள் பெயரை உள்ளிடவும்.' : 'Please enter your name.');
+      return;
+    }
+    userData = { name: (fname + ' ' + lname).toUpperCase(), age, goal, plan };
+    document.getElementById('successOverlay').classList.add('show');
+    // Re-apply lang to overlay
+    setLang(currentLang);
+  }
+
+  function goToProfile() {
+    document.getElementById('successOverlay').classList.remove('show');
+    if(userData.name) {
+      document.getElementById('profileName').textContent = userData.name;
+      const planLabel = currentLang === 'ta'
+        ? {'Basic':'அடிப்படை','Pro':'புரோ','Elite':'எலைட்'}[userData.plan] || userData.plan
+        : userData.plan;
+      const memberLabel = currentLang === 'ta' ? 'உறுப்பினர்' : 'MEMBER';
+      document.getElementById('profilePlan').textContent = planLabel.toUpperCase() + ' ' + memberLabel;
+      const goalLabel = currentLang === 'ta'
+        ? {'Weight Loss':'எடை குறைப்பு','Muscle Gain':'தசை வளர்ப்பு','Endurance':'சகிப்புத்தன்மை','General Fitness':'பொது உடற்பயிற்சி'}[userData.goal] || userData.goal
+        : userData.goal;
+      const g = currentLang === 'ta' ? 'இலக்கு' : 'Goal';
+      const a = currentLang === 'ta' ? 'வயது' : 'Age';
+      const j = currentLang === 'ta' ? 'சேர்ந்தது' : 'Joined';
+      const jd = currentLang === 'ta' ? 'ஜூன் 2026' : 'June 2026';
+      document.getElementById('profileMeta').innerHTML =
+        `${g}: ${goalLabel} &nbsp;·&nbsp; ${a}: ${userData.age || '—'} &nbsp;·&nbsp; ${j}: ${jd}`;
+    }
+    showPage('profile', null);
+  }
+
+  // ── PROGRESS BARS ──
+  function animateProgress() {
+    document.querySelectorAll('.progress-fill').forEach(bar => {
+      bar.style.width = '0';
+      setTimeout(() => { bar.style.width = bar.dataset.width + '%'; }, 300);
+    });
+  }
+
+  // ── HEATMAP ──
+  function buildHeatmap() {
+    const grid = document.getElementById('heatmap');
+    grid.innerHTML = '';
+    for(let i = 0; i < 182; i++) {
+      const cell = document.createElement('div');
+      const r = Math.random();
+      cell.className = 'heat-cell' + (r > 0.7 ? ' level-4' : r > 0.5 ? ' level-3' : r > 0.3 ? ' level-2' : r > 0.15 ? ' level-1' : '');
+      grid.appendChild(cell);
+    }
+  }
+
+  // ── INIT ──
+  setTimeout(() => { initReveal(); animateCounters(); }, 200);
+</script>
+</body>
+</html>
